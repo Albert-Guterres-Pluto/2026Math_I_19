@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D(x) 位移增益集合学习包</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #dbe3ef;
+      --card: #ffffff;
+      --blue: #0ea5e9;
+      --blue-dark: #075985;
+      --slate: #334155;
+      --green: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 28px 18px 24px;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 6vw, 40px);
+      line-height: 1.2;
+    }
+    h2 {
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--line);
+      color: var(--blue-dark);
+      font-size: 24px;
+    }
+    h3 {
+      margin: 0 0 12px;
+      font-size: 19px;
+    }
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 14px 56px;
+    }
+    .notice {
+      margin-top: 12px;
+      color: #cbd5e1;
+      max-width: 780px;
+    }
+    .formula {
+      display: inline-block;
+      margin-top: 14px;
+      background: #e0f2fe;
+      color: #075985;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+    .video-card, .nav-group, .topic {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      margin: 14px 0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .video-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: 8px;
+      background: #0f172a;
+      margin-top: 12px;
+    }
+    .actions, .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .button, .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .button {
+      background: var(--blue);
+      color: white;
+    }
+    .button.secondary {
+      background: var(--slate);
+    }
+    .chip {
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+    details {
+      width: 100%;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--blue-dark);
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+    }
+    .topic-content {
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    a {
+      color: #0369a1;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 13px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 14px;
+    }
+    code {
+      font-family: Consolas, "Cascadia Mono", monospace;
+    }
+    p code, li code {
+      background: #e0f2fe;
+      color: #075985;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 14px 0;
+      background: #fff;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px;
+      vertical-align: top;
+    }
+    th {
+      background: #e0f2fe;
+      color: #075985;
+    }
+    .top-link {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      background: #0f172a;
+      color: white;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    }
+    .mobile-tip {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header id="top">
+    <div class="wrap">
+      <h1>D(x) 位移增益集合学习包</h1>
+      <div>单文件手机版：专题内容已全部嵌入本页，手机端点击按钮不会再跳转本地文件。</div>
+      <div class="formula">D(x) = { d | f(x+d) &gt; f(x) }</div>
+      <p class="notice">本项目不提供原题标准答案，重点帮助学生理解定义、图像、集合包含和数学思想。</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="video-card">
+      <h2 style="margin-top:0;">核心演示动画</h2>
+      <p>这个视频就是本项目的 D(x) 概念演示动画。</p>
+      <div class="actions">
+        <a class="button" href="https://www.bilibili.com/video/BV1y2Eb6uEwa/?vd_source=216908fe739f85b05944098287bca09b" target="_blank" rel="noopener">在哔哩哔哩打开</a>
+        <a class="button secondary" href="#manim-animation">查看动画说明</a>
+      </div>
+      <iframe class="video-frame" src="https://player.bilibili.com/player.html?isOutside=true&amp;bvid=BV1y2Eb6uEwa&amp;p=1" allowfullscreen></iframe>
+      <div class="mobile-tip">如果内嵌播放器在微信或学校网络中不可用，请点击“在哔哩哔哩打开”。</div>
+    </section>
+
+    <h2>专题入口</h2>
+    
+            <section class="nav-group" id="nav-student">
+              <h3>学生学习区</h3>
+              <div class="chip-row"><a class="chip" href="#student-handout">学生讲义</a>
+<a class="chip" href="#student-tasks">学生任务单</a>
+<a class="chip" href="#exploration-cards">探索问题卡</a></div>
+            </section>
+            
+
+            <section class="nav-group" id="nav-teacher">
+              <h3>教师教学区</h3>
+              <div class="chip-row"><a class="chip" href="#teacher-guide">教师使用指南</a>
+<a class="chip" href="#class-flow">课堂流程设计</a>
+<a class="chip" href="#question-script">课堂提问脚本</a>
+<a class="chip" href="#mistake-diagnosis">易错点诊断表</a></div>
+            </section>
+            
+
+            <section class="nav-group" id="nav-interactive">
+              <h3>互动演示区</h3>
+              <div class="chip-row"><a class="chip" href="#manim-animation">Manim 动画说明</a>
+<a class="chip" href="#geogebra-activity">GeoGebra 活动方案</a></div>
+            </section>
+            
+
+            <section class="nav-group" id="nav-research">
+              <h3>研究材料区</h3>
+              <div class="chip-row"><a class="chip" href="#definition-study">D(x) 定义专题研究</a>
+<a class="chip" href="#proposition-logic">命题逻辑分析</a>
+<a class="chip" href="#knowledge-graph">知识图谱</a>
+<a class="chip" href="#math-ideas">数学思想分析</a></div>
+            </section>
+            
+
+    <h2 id="student">学生学习区</h2>
+
+                <section class="topic" id="student-handout">
+                  <details>
+                    <summary>学生讲义</summary>
+                    <div class="topic-content">
+                      <h1 id="学生讲义理解-dx">学生讲义：理解 D(x)</h1>
+<h2 id="1-本节课研究什么">1. 本节课研究什么</h2>
+<p>我们研究一个新定义：</p>
+<pre class="text"><code>D(x) = { d | f(x+d) &gt; f(x) }</code></pre>
+<p>它表示：</p>
+<pre class="text"><code>从 x 出发，移动 d 个单位后，函数值变大。</code></pre>
+<p>本讲义不追求直接求答案，而是帮助你理解这个定义如何工作。</p>
+<hr />
+<h2 id="2-定义中的三个关键对象">2. 定义中的三个关键对象</h2>
+<h3 id="x观察点">x：观察点</h3>
+<p>先固定一个点 <code>x</code>，它对应函数图像上的高度：</p>
+<pre class="text"><code>f(x)</code></pre>
+<h3 id="d位移">d：位移</h3>
+<p><code>d</code> 表示从 <code>x</code> 出发移动多少。</p>
+<pre class="text"><code>d &gt; 0：向右移动
+d &lt; 0：向左移动
+d = 0：原地不动</code></pre>
+<h3 id="xd移动后的位置">x+d：移动后的位置</h3>
+<p>真正代入函数的是：</p>
+<pre class="text"><code>x+d</code></pre>
+<p>不是 <code>d</code>。</p>
+<hr />
+<h2 id="3-如何判断-d-是否属于-dx">3. 如何判断 d 是否属于 D(x)</h2>
+<p>判断步骤：</p>
+<pre class="text"><code>第一步：固定 x；
+第二步：计算或观察 f(x)；
+第三步：移动到 x+d；
+第四步：比较 f(x+d) 和 f(x)；
+第五步：若 f(x+d)&gt;f(x)，则 d ∈ D(x)。</code></pre>
+<p>一句话：</p>
+<pre class="text"><code>d ∈ D(x) ⇔ f(x+d)&gt;f(x)</code></pre>
+<hr />
+<h2 id="4-图像理解">4. 图像理解</h2>
+<p>固定点 <code>x</code> 后，在图像上找到：</p>
+<pre class="text"><code>P = (x, f(x))</code></pre>
+<p>然后画水平线：</p>
+<pre class="text"><code>y = f(x)</code></pre>
+<p>图像中位于这条水平线以上的点，对应的是函数值比 <code>f(x)</code>
+更大的位置。</p>
+<p>但 <code>D(x)</code> 中收集的是位移，所以要把这些位置转化为：</p>
+<pre class="text"><code>d = 新位置 - x</code></pre>
+<hr />
+<h2 id="5-你必须记住的三句话">5. 你必须记住的三句话</h2>
+<pre class="text"><code>D(x) 是位移集合，不是横坐标集合。
+
+d ∈ D(x) 表示移动后函数值严格变大。
+
+D(x) 反映的是 x 在整个函数图像中的相对高度地位。</code></pre>
+<hr />
+<h2 id="6-思维链条">6. 思维链条</h2>
+<pre class="text"><code>固定 x
+    ↓
+画出水平线 y=f(x)
+    ↓
+寻找图像中高于这条线的部分
+    ↓
+把对应横坐标转化为位移 d
+    ↓
+得到 D(x)</code></pre>
+<hr />
+<h2 id="7-思考">7. 思考</h2>
+<ol type="1">
+<li>为什么 <code>d=0</code> 通常不属于 <code>D(x)</code>？</li>
+<li>如果 <code>x</code> 是一个很高的位置，<code>D(x)</code>
+会更大还是更小？</li>
+<li>如果函数图像有多个波峰，<code>D(x)</code> 一定是一个区间吗？</li>
+<li>为什么题目要研究 <code>D(x)</code>，而不是直接研究
+<code>f(x)</code>？</li>
+</ol>
+
+                    </div>
+                  </details>
+                </section>
+                
+
+                <section class="topic" id="student-tasks">
+                  <details>
+                    <summary>学生任务单</summary>
+                    <div class="topic-content">
+                      <h1 id="学生任务单">学生任务单</h1>
+<p>主题：</p>
+<pre class="text"><code>D(x) = { d | f(x+d) &gt; f(x) }</code></pre>
+<p>目标：通过观察、判断和表达，理解 D(x) 的含义。</p>
+<hr />
+<h2 id="任务-1翻译定义">任务 1：翻译定义</h2>
+<p>请用自己的话解释：</p>
+<pre class="text"><code>d ∈ D(x)</code></pre>
+<p>表示什么？</p>
+<p>我的解释：</p>
+<pre class="text"><code></code></pre>
+<hr />
+<h2 id="任务-2区分-d-和-xd">任务 2：区分 d 和 x+d</h2>
+<p>假设从点 <code>x=2</code> 出发，位移 <code>d=3</code>。</p>
+<p>请填写：</p>
+<pre class="text"><code>移动后的位置 x+d = ______
+位移是 ______
+真正代入函数的位置是 ______</code></pre>
+<p>思考：</p>
+<pre class="text"><code>D(x) 中的元素是 d，还是 x+d？</code></pre>
+<hr />
+<h2 id="任务-3图像观察">任务 3：图像观察</h2>
+<p>固定某一点 <code>x</code>。</p>
+<ol type="1">
+<li>在图像上标出 <code>(x,f(x))</code>。</li>
+<li>画水平线 <code>y=f(x)</code>。</li>
+<li>标出图像中高于这条水平线的部分。</li>
+<li>把这些位置转化为位移。</li>
+</ol>
+<p>请用一句话总结：</p>
+<pre class="text"><code>D(x) 与水平线 y=f(x) 的关系是：
+</code></pre>
+<hr />
+<h2 id="任务-4判断位移">任务 4：判断位移</h2>
+<p>对若干个位移 <code>d</code>，判断它们是否属于 <code>D(x)</code>。</p>
+<table>
+<thead>
+<tr>
+<th>位移 d</th>
+<th>移动后位置 x+d</th>
+<th>f(x+d) 与 f(x) 的关系</th>
+<th>是否属于 D(x)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>d1</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>d2</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>d3</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>d4</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="任务-5集合包含观察">任务 5：集合包含观察</h2>
+<p>选择两个观察点 <code>x1</code> 和 <code>x2</code>。</p>
+<p>观察：</p>
+<pre class="text"><code>D(x1) 和 D(x2) 谁可能更大？
+它们是否可能存在包含关系？</code></pre>
+<p>请写出你的猜想：</p>
+<pre class="text"><code></code></pre>
+<hr />
+<h2 id="任务-6反思">任务 6：反思</h2>
+<p>今天你最容易混淆的是：</p>
+<pre class="text"><code>[ ] d 和 x+d
+[ ] &gt; 和 ≥
+[ ] D(x) 是集合还是数值
+[ ] 集合包含方向
+[ ] 图像高低关系</code></pre>
+<p>写一句提醒自己的话：</p>
+<pre class="text"><code></code></pre>
+
+                    </div>
+                  </details>
+                </section>
+                
+
+                <section class="topic" id="exploration-cards">
+                  <details>
+                    <summary>探索问题卡</summary>
+                    <div class="topic-content">
+                      <h1 id="探索问题卡">探索问题卡</h1>
+<p>以下问题不要求直接给标准答案，重点是观察、猜想和解释。</p>
+<hr />
+<h2 id="卡片-1d0-问题">卡片 1：d=0 问题</h2>
+<p>为什么 <code>d=0</code> 通常不属于：</p>
+<pre class="text"><code>D(x) = { d | f(x+d)&gt;f(x) }</code></pre>
+<p>请从严格不等号角度解释。</p>
+<hr />
+<h2 id="卡片-2递增函数">卡片 2：递增函数</h2>
+<p>如果函数在某个区间上严格递增，那么从区间内一点 <code>x</code>
+出发，哪些正位移可能属于 <code>D(x)</code>？</p>
+<p>画一幅图说明。</p>
+<hr />
+<h2 id="卡片-3递减函数">卡片 3：递减函数</h2>
+<p>如果函数在某个区间上严格递减，那么从区间内一点 <code>x</code>
+出发，哪些负位移可能属于 <code>D(x)</code>？</p>
+<p>画一幅图说明。</p>
+<hr />
+<h2 id="卡片-4极大值点">卡片 4：极大值点</h2>
+<p>如果 <code>x</code> 是函数的全局最大值点，那么 <code>D(x)</code>
+可能是什么集合？</p>
+<p>请说明理由。</p>
+<hr />
+<h2 id="卡片-5dx-一定是区间吗">卡片 5：D(x) 一定是区间吗？</h2>
+<p>请画一个函数图像，使得某个 <code>D(x)</code> 不是一个连续区间。</p>
+<hr />
+<h2 id="卡片-6相同高度不同位置">卡片 6：相同高度，不同位置</h2>
+<p>如果：</p>
+<pre class="text"><code>f(x1)=f(x2)</code></pre>
+<p>那么 <code>D(x1)</code> 和 <code>D(x2)</code> 一定相同吗？</p>
+<p>提示：注意 <code>D(x)</code> 收集的是相对于不同起点的位移。</p>
+<hr />
+<h2 id="卡片-7集合包含">卡片 7：集合包含</h2>
+<p>如果：</p>
+<pre class="text"><code>D(x1) ⊇ D(x2)</code></pre>
+<p>这可能说明 <code>x1</code> 和 <code>x2</code>
+的函数值高低有什么关系？</p>
+<p>不要急于下结论，先画图观察。</p>
+<hr />
+<h2 id="卡片-8一句话总结">卡片 8：一句话总结</h2>
+<p>请用一句话解释：</p>
+<pre class="text"><code>D(x) 为什么能帮助我们研究函数结构？</code></pre>
+
+                    </div>
+                  </details>
+                </section>
+                
+<h2 id="teacher">教师教学区</h2>
+
+                <section class="topic" id="teacher-guide">
+                  <details>
+                    <summary>教师使用指南</summary>
+                    <div class="topic-content">
+                      <h1 id="教师使用指南">教师使用指南</h1>
+<h2 id="一教学定位">一、教学定位</h2>
+<p>本项目服务于新定义函数题专题教学。</p>
+<p>核心目标不是讲标准答案，而是帮助学生建立以下理解：</p>
+<pre class="text"><code>D(x) 是位移集合；
+D(x) 来源于函数值比较；
+D(x) 可以用图像和集合包含理解；
+D(x) 能反映函数整体结构。</code></pre>
+<h2 id="二适合的课堂类型">二、适合的课堂类型</h2>
+<ul>
+<li>高三一轮或二轮专题复习</li>
+<li>高二函数综合提升课</li>
+<li>新定义题专项训练</li>
+<li>高考压轴题思维分析课</li>
+<li>教研组公开课素材</li>
+</ul>
+<h2 id="三课堂重点">三、课堂重点</h2>
+<h3 id="重点-1定义翻译">重点 1：定义翻译</h3>
+<p>必须让学生形成条件反射：</p>
+<pre class="text"><code>d ∈ D(x) ⇔ f(x+d)&gt;f(x)</code></pre>
+<h3 id="重点-2图像解释">重点 2：图像解释</h3>
+<p>固定 <code>x</code>，画水平线：</p>
+<pre class="text"><code>y=f(x)</code></pre>
+<p>高于水平线的位置，对应能进入 <code>D(x)</code> 的位移。</p>
+<h3 id="重点-3集合包含">重点 3：集合包含</h3>
+<p>集合包含不是形式操作，而是比较“可上升位移”的范围。</p>
+<h3 id="重点-4反向思维">重点 4：反向思维</h3>
+<p>后续问题的核心不是由函数求集合，而是由集合结构反推函数性质。</p>
+<h2 id="四材料使用建议">四、材料使用建议</h2>
+<table>
+<thead>
+<tr>
+<th>材料</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学生讲义</td>
+<td>课前预习或课堂阅读</td>
+</tr>
+<tr>
+<td>学生任务单</td>
+<td>课堂活动</td>
+</tr>
+<tr>
+<td>探索问题卡</td>
+<td>小组讨论</td>
+</tr>
+<tr>
+<td>Manim 动画</td>
+<td>概念导入</td>
+</tr>
+<tr>
+<td>GeoGebra 活动</td>
+<td>动态演示</td>
+</tr>
+<tr>
+<td>易错点诊断表</td>
+<td>课堂反馈</td>
+</tr>
+<tr>
+<td>研究材料</td>
+<td>教师备课和教研</td>
+</tr>
+</tbody>
+</table>
+<h2 id="五教师提醒">五、教师提醒</h2>
+<p>课堂上不要过早进入原题证明。</p>
+<p>建议先花足够时间处理：</p>
+<pre class="text"><code>d 是什么？
+x+d 是什么？
+D(x) 装的是什么？
+图像上如何看到 D(x)？</code></pre>
+<p>只有当学生真正理解定义，后续命题分析才有意义。</p>
+
+                    </div>
+                  </details>
+                </section>
+                
+
+                <section class="topic" id="class-flow">
+                  <details>
+                    <summary>课堂流程设计</summary>
+                    <div class="topic-content">
+                      <h1 id="课堂流程设计">课堂流程设计</h1>
+<h2 id="方案-a45-分钟一课时">方案 A：45 分钟一课时</h2>
+<h3 id="0-5-分钟问题导入">0-5 分钟：问题导入</h3>
+<p>展示定义：</p>
+<pre class="text"><code>D(x) = { d | f(x+d)&gt;f(x) }</code></pre>
+<p>提问：</p>
+<pre class="text"><code>这个集合里的元素是什么？</code></pre>
+<p>不要立即解释，让学生先猜。</p>
+<h3 id="5-12-分钟定义拆解">5-12 分钟：定义拆解</h3>
+<p>板书：</p>
+<pre class="text"><code>x：观察点
+d：位移
+x+d：移动后的位置
+f(x+d)&gt;f(x)：移动后函数值变大</code></pre>
+<p>强调：</p>
+<pre class="text"><code>D(x) 是位移集合，不是横坐标集合。</code></pre>
+<h3 id="12-22-分钟图像解释">12-22 分钟：图像解释</h3>
+<p>使用图像或动画：</p>
+<pre class="text"><code>固定 x
+画水平线 y=f(x)
+移动到 x+d
+观察是否高于水平线</code></pre>
+<p>让学生说出：</p>
+<pre class="text"><code>d ∈ D(x) 的图像含义。</code></pre>
+<h3 id="22-32-分钟学生任务">22-32 分钟：学生任务</h3>
+<p>发放或展示学生任务单，完成任务 1-4。</p>
+<p>教师巡视时重点观察：</p>
+<pre class="text"><code>是否混淆 d 和 x+d；
+是否忽略严格不等号；
+是否把 D(x) 当成横坐标集合。</code></pre>
+<h3 id="32-40-分钟集合包含讨论">32-40 分钟：集合包含讨论</h3>
+<p>引导学生思考：</p>
+<pre class="text"><code>如果一个点的函数值较低，超过它的位置会更多还是更少？
+如果一个点的函数值较高，超过它的位置会更多还是更少？</code></pre>
+<p>不要求证明，只要求形成结构直觉。</p>
+<h3 id="40-45-分钟总结">40-45 分钟：总结</h3>
+<p>总结核心链条：</p>
+<pre class="text"><code>d ∈ D(x)
+⇔ f(x+d)&gt;f(x)
+⇔ 移动后函数值上升
+⇔ 位移 d 被收入集合</code></pre>
+<hr />
+<h2 id="方案-b90-分钟两课时">方案 B：90 分钟两课时</h2>
+<h3 id="第-1-课时定义与图像">第 1 课时：定义与图像</h3>
+<p>内容：</p>
+<pre class="text"><code>定义拆解
+图像解释
+GeoGebra 操作
+学生任务单
+易错点诊断</code></pre>
+<h3 id="第-2-课时命题结构与数学思想">第 2 课时：命题结构与数学思想</h3>
+<p>内容：</p>
+<pre class="text"><code>集合包含
+函数值高低与 D(x) 的大小
+局部比较与整体结构
+新定义题命题逻辑
+拓展问题讨论</code></pre>
+
+                    </div>
+                  </details>
+                </section>
+                
+
+                <section class="topic" id="question-script">
+                  <details>
+                    <summary>课堂提问脚本</summary>
+                    <div class="topic-content">
+                      <h1 id="课堂提问脚本">课堂提问脚本</h1>
+<h2 id="一导入问题">一、导入问题</h2>
+<ol type="1">
+<li>看到</li>
+</ol>
+<pre class="text"><code>D(x) = { d | f(x+d)&gt;f(x) }</code></pre>
+<p>你第一眼觉得 <code>D(x)</code> 是什么？</p>
+<ol start="2" type="1">
+<li><p>这个集合中的元素是 <code>x</code>，还是 <code>d</code>？</p></li>
+<li><p><code>x+d</code> 表示什么？</p></li>
+</ol>
+<hr />
+<h2 id="二定义理解问题">二、定义理解问题</h2>
+<ol type="1">
+<li><p>如果 <code>d ∈ D(x)</code>，用自然语言说是什么意思？</p></li>
+<li><p>如果 <code>d ∉ D(x)</code>，一定说明函数值下降了吗？</p></li>
+<li><p>为什么 <code>d=0</code> 不满足严格上升？</p></li>
+<li><p>题目为什么写 <code>f(x+d)</code>，而不是
+<code>f(d)</code>？</p></li>
+</ol>
+<hr />
+<h2 id="三图像问题">三、图像问题</h2>
+<ol type="1">
+<li><p>固定 <code>x</code> 后，图像上哪一点是基准点？</p></li>
+<li><p>为什么要画水平线 <code>y=f(x)</code>？</p></li>
+<li><p>图像中哪些部分对应可以进入 <code>D(x)</code> 的位移？</p></li>
+<li><p>如果图像点正好落在水平线上，对应位移能进入 <code>D(x)</code>
+吗？</p></li>
+</ol>
+<hr />
+<h2 id="四集合问题">四、集合问题</h2>
+<ol type="1">
+<li><p><code>D(x)</code> 可能是空集吗？</p></li>
+<li><p><code>D(x)</code> 一定是区间吗？</p></li>
+<li><p>两个不同点对应的 <code>D(x)</code> 为什么可能不同？</p></li>
+<li><p>如果某一点函数值较低，它对应的 <code>D(x)</code>
+可能更大还是更小？</p></li>
+</ol>
+<hr />
+<h2 id="五提升问题">五、提升问题</h2>
+<ol type="1">
+<li><p>为什么说 <code>D(x)</code> 记录了点 <code>x</code>
+在整个函数图像中的相对高度地位？</p></li>
+<li><p>如果知道所有点的
+<code>D(x)</code>，我们能不能了解函数的整体结构？</p></li>
+<li><p>新定义题中，为什么“翻译定义”比直接计算更重要？</p></li>
+</ol>
+
+                    </div>
+                  </details>
+                </section>
+                
+
+                <section class="topic" id="mistake-diagnosis">
+                  <details>
+                    <summary>易错点诊断表</summary>
+                    <div class="topic-content">
+                      <h1 id="易错点诊断表">易错点诊断表</h1>
+<table>
+<thead>
+<tr>
+<th>易错点</th>
+<th>学生表现</th>
+<th>教师追问</th>
+<th>纠正方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>混淆 d 和 x+d</td>
+<td>把 D(x) 写成横坐标集合</td>
+<td>集合中装的是移动量还是移动后位置？</td>
+<td>强调 d 是位移，x+d 是位置</td>
+</tr>
+<tr>
+<td>忽略严格不等号</td>
+<td>把相等情况也放入 D(x)</td>
+<td>定义中是 &gt; 还是 ≥？</td>
+<td>等号不能进入 D(x)</td>
+</tr>
+<tr>
+<td>把 D(x) 当成函数值集合</td>
+<td>认为 D(x) 里装的是 f(x+d)</td>
+<td>集合元素 d 是数轴上的哪类量？</td>
+<td>D(x) 是位移集合</td>
+</tr>
+<tr>
+<td>默认 D(x) 是区间</td>
+<td>未经判断直接写成一个区间</td>
+<td>函数图像一定只在一段高于水平线吗？</td>
+<td>通过波动图像反例提醒</td>
+</tr>
+<tr>
+<td>包含方向写反</td>
+<td>D(x1)、D(x2) 谁包含谁混乱</td>
+<td>哪个基准高度更容易被超过？</td>
+<td>用水平线比较</td>
+</tr>
+<tr>
+<td>不会证明子集</td>
+<td>只画图，不会写逻辑</td>
+<td>证明 A⊆B 应该任取什么？</td>
+<td>任取元素法</td>
+</tr>
+<tr>
+<td>局部条件全局化</td>
+<td>把小区间结论直接推广</td>
+<td>题目条件在哪个范围成立？</td>
+<td>标注条件范围</td>
+</tr>
+<tr>
+<td>循环论证</td>
+<td>证明单调性时提前假设单调</td>
+<td>你使用的是已知还是待证？</td>
+<td>区分条件与结论</td>
+</tr>
+</tbody>
+</table>
+<h2 id="课堂诊断建议">课堂诊断建议</h2>
+<p>可以让学生完成一句话判断：</p>
+<pre class="text"><code>d ∈ D(x) 的意思是：____________________。</code></pre>
+<p>如果学生写成：</p>
+<pre class="text"><code>x+d 属于 D(x)</code></pre>
+<p>说明还没有理解集合元素。</p>
+<p>如果学生写成：</p>
+<pre class="text"><code>f(x+d)≥f(x)</code></pre>
+<p>说明忽略了严格不等号。</p>
+
+                    </div>
+                  </details>
+                </section>
+                
+<h2 id="interactive">互动演示区</h2>
+
+                <section class="topic" id="manim-animation">
+                  <details>
+                    <summary>Manim 动画说明</summary>
+                    <div class="topic-content">
+                      <h1 id="manim-概念动画说明">Manim 概念动画说明</h1>
+<h2 id="已生成工程">已生成工程</h2>
+<p>Manim 工程位置：</p>
+<pre class="text"><code>../manim_d_definition/</code></pre>
+<p>主文件：</p>
+<pre class="text"><code>../manim_d_definition/main.py</code></pre>
+<p>场景名：</p>
+<pre class="text"><code>DDefinitionAnimation</code></pre>
+<h2 id="动画内容">动画内容</h2>
+<p>动画共 18 个镜头，围绕以下主线展开：</p>
+<pre class="text"><code>固定 x
+    ↓
+观察 f(x)
+    ↓
+尝试位移 d
+    ↓
+判断 f(x+d)&gt;f(x)
+    ↓
+收集成功位移
+    ↓
+形成 D(x)</code></pre>
+<h2 id="哔哩哔哩发布版">哔哩哔哩发布版</h2>
+<p>这个链接是本项目的演示动画发布版：</p>
+<pre class="text"><code>https://www.bilibili.com/video/BV1y2Eb6uEwa/?vd_source=216908fe739f85b05944098287bca09b</code></pre>
+<p>课堂使用时，可以直接从学习首页打开，也可以复制该链接发给学生。</p>
+<h2 id="字幕与讲稿">字幕与讲稿</h2>
+<p>已生成：</p>
+<pre class="text"><code>03_interactive/subtitles/D_definition_animation.srt
+03_interactive/subtitles/D_definition_animation_narration.md</code></pre>
+<p>其中：</p>
+<pre class="text"><code>.srt 文件用于字幕上传或视频后期；
+.md 文件用于教师配音、课堂讲解和剪辑校对。</code></pre>
+<h2 id="快速测试视频">快速测试视频</h2>
+<p>快速测试视频位置：</p>
+<pre class="text"><code>../manim_d_definition/media/videos/main/480p15/DDefinitionAnimation.mp4</code></pre>
+<p>说明：该视频是用极短时间缩放渲染的测试版，用于验证代码能跑通。</p>
+<h2 id="渲染完整版本">渲染完整版本</h2>
+<p>进入工程目录：</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> <span class="op">..</span>\manim_d_definition</span></code></pre></div>
+<p>渲染低清预览：</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>manim <span class="op">-</span>pql main<span class="op">.</span><span class="fu">py</span> DDefinitionAnimation</span></code></pre></div>
+<p>渲染高清版本：</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>manim <span class="op">-</span>pqh main<span class="op">.</span><span class="fu">py</span> DDefinitionAnimation</span></code></pre></div>
+<h2 id="快速预览">快速预览</h2>
+<p>如果只想快速检查动画：</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">MANIM_TIMING_SCALE</span><span class="op">=</span><span class="st">&quot;0.15&quot;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>manim <span class="op">-</span>pql main<span class="op">.</span><span class="fu">py</span> DDefinitionAnimation</span></code></pre></div>
+<h2 id="教学使用建议">教学使用建议</h2>
+<p>课堂中不要一次性播放完整动画。</p>
+<p>建议分段播放：</p>
+<pre class="text"><code>镜头 1-4：定义导入
+镜头 5-10：D(x) 的生成过程
+镜头 11-14：易错点与集合包含
+镜头 15-18：题目背景与思想总结</code></pre>
+
+                    </div>
+                  </details>
+                </section>
+                
+
+                <section class="topic" id="geogebra-activity">
+                  <details>
+                    <summary>GeoGebra 活动方案</summary>
+                    <div class="topic-content">
+                      <h1 id="geogebra-互动活动方案">GeoGebra 互动活动方案</h1>
+<h2 id="活动主题">活动主题</h2>
+<p>探索：</p>
+<pre class="text"><code>D(x) = { d | f(x+d)&gt;f(x) }</code></pre>
+<h2 id="一滑块设计">一、滑块设计</h2>
+<table>
+<thead>
+<tr>
+<th>滑块</th>
+<th>含义</th>
+<th>建议范围</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>观察点 x</td>
+<td>[-5,5]</td>
+<td>固定基准点</td>
+</tr>
+<tr>
+<td>d</td>
+<td>位移</td>
+<td>[-8,8]</td>
+<td>控制移动量</td>
+</tr>
+<tr>
+<td>m</td>
+<td>函数模式</td>
+<td>1,2,3</td>
+<td>切换不同函数</td>
+</tr>
+<tr>
+<td>s</td>
+<td>采样精度</td>
+<td>[0.05,0.5]</td>
+<td>显示 D(a) 的精细程度</td>
+</tr>
+</tbody>
+</table>
+<h2 id="二核心变量">二、核心变量</h2>
+<pre class="text"><code>b = a+d
+P = (a, f(a))
+Q = (a+d, f(a+d))
+G(t) = f(a+t)-f(a)</code></pre>
+<p>判断：</p>
+<pre class="text"><code>d ∈ D(a) ⇔ G(d)&gt;0</code></pre>
+<h2 id="三动态图像">三、动态图像</h2>
+<p>上方视图区：</p>
+<pre class="text"><code>函数图像 y=f(x)
+基准点 P
+移动点 Q
+水平线 y=f(a)
+位移箭头 a → a+d</code></pre>
+<p>下方视图区：</p>
+<pre class="text"><code>位移响应函数 G(t)=f(a+t)-f(a)
+水平线 y=0
+G(t)&gt;0 的区域显示为绿色</code></pre>
+<h2 id="四颜色设计">四、颜色设计</h2>
+<table>
+<thead>
+<tr>
+<th>元素</th>
+<th>颜色</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>函数图像</td>
+<td>蓝色</td>
+<td>原函数</td>
+</tr>
+<tr>
+<td>基准点 P</td>
+<td>深蓝</td>
+<td>当前观察点</td>
+</tr>
+<tr>
+<td>移动点 Q</td>
+<td>动态颜色</td>
+<td>是否上升</td>
+</tr>
+<tr>
+<td>Q 绿色</td>
+<td>绿色</td>
+<td>d∈D(a)</td>
+</tr>
+<tr>
+<td>Q 红色</td>
+<td>红色</td>
+<td>d∉D(a)</td>
+</tr>
+<tr>
+<td>水平线</td>
+<td>橙色</td>
+<td>基准高度</td>
+</tr>
+<tr>
+<td>位移箭头</td>
+<td>紫色</td>
+<td>位移 d</td>
+</tr>
+</tbody>
+</table>
+<h2 id="五学生观察任务">五、学生观察任务</h2>
+<ol type="1">
+<li>固定 <code>a</code>，拖动 <code>d</code>，观察什么时候点 Q
+变绿。</li>
+<li>改变 <code>a</code>，观察水平线 <code>y=f(a)</code> 如何变化。</li>
+<li>观察下方 <code>G(t)</code> 曲线，判断 <code>G(t)&gt;0</code> 与
+<code>D(a)</code> 的关系。</li>
+<li>切换不同函数，观察 <code>D(a)</code> 是否一定是区间。</li>
+</ol>
+<h2 id="六探索问题">六、探索问题</h2>
+<ol type="1">
+<li>为什么 <code>d=0</code> 通常不属于 <code>D(a)</code>？</li>
+<li>如果 <code>Q</code> 高于水平线，说明什么？</li>
+<li>如果 <code>G(d)=0</code>，<code>d</code> 属于 <code>D(a)</code>
+吗？</li>
+<li>当 <code>a</code> 位于函数图像较低处时，<code>D(a)</code>
+有什么变化？</li>
+<li>当 <code>a</code> 位于函数图像较高处时，<code>D(a)</code>
+有什么变化？</li>
+</ol>
+
+                    </div>
+                  </details>
+                </section>
+                
+<h2 id="research">研究材料区</h2>
+
+                <section class="topic" id="definition-study">
+                  <details>
+                    <summary>D(x) 定义专题研究</summary>
+                    <div class="topic-content">
+                      <h1 id="dx-定义专题研究">D(x) 定义专题研究</h1>
+<h2 id="核心定义">核心定义</h2>
+<pre class="text"><code>D(x0) = { d ∈ R | f(x0+d)&gt;f(x0) }</code></pre>
+<h2 id="自然语言解释">自然语言解释</h2>
+<p><code>D(x0)</code> 表示：</p>
+<pre class="text"><code>从 x0 出发，所有能让函数值严格变大的位移 d。</code></pre>
+<p>如果：</p>
+<pre class="text"><code>d ∈ D(x0)</code></pre>
+<p>则表示：</p>
+<pre class="text"><code>移动到 x0+d 后，函数值比原来更大。</code></pre>
+<h2 id="几何解释">几何解释</h2>
+<p>固定 <code>x0</code> 后，画水平线：</p>
+<pre class="text"><code>y=f(x0)</code></pre>
+<p>图像中高于这条水平线的部分，对应函数值大于 <code>f(x0)</code>
+的位置。</p>
+<p>把这些位置转化为相对于 <code>x0</code> 的位移，就得到
+<code>D(x0)</code>。</p>
+<h2 id="集合映射解释">集合映射解释</h2>
+<p>设：</p>
+<pre class="text"><code>U = { x | f(x)&gt;f(x0) }</code></pre>
+<p>则：</p>
+<pre class="text"><code>D(x0) = { x-x0 | x ∈ U }</code></pre>
+<p>这说明 <code>D(x0)</code> 是上水平集经过平移得到的位移集合。</p>
+<h2 id="与单调性的关系">与单调性的关系</h2>
+<p>如果函数局部或整体递增，那么从某点向右移动时，更容易进入
+<code>D(x)</code>。</p>
+<p>如果函数局部或整体递减，那么从某点向左移动时，更容易进入
+<code>D(x)</code>。</p>
+<p>但单个 <code>D(x)</code> 不能完全决定函数整体单调性，必须研究所有
+<code>D(x)</code> 的结构。</p>
+<h2 id="与极值点的关系">与极值点的关系</h2>
+<p>如果 <code>x0</code>
+是全局最大值点，则没有点比它更高，<code>D(x0)</code> 可能为空集。</p>
+<p>如果 <code>x0</code>
+是局部最小值点，则在它附近，左右两侧可能都有位移进入
+<code>D(x0)</code>。</p>
+<h2 id="与函数整体结构的关系">与函数整体结构的关系</h2>
+<p><code>D(x0)</code> 看似从一个点出发，但由于 <code>d</code>
+可以取很多值，它记录的是整个图像中哪些位置比 <code>f(x0)</code>
+更高。</p>
+<p>因此，<code>D(x)</code> 是函数整体高低结构的一种编码。</p>
+
+                    </div>
+                  </details>
+                </section>
+                
+
+                <section class="topic" id="proposition-logic">
+                  <details>
+                    <summary>命题逻辑分析</summary>
+                    <div class="topic-content">
+                      <h1 id="命题逻辑分析">命题逻辑分析</h1>
+<h2 id="一核心创新定义">一、核心创新定义</h2>
+<p>题目通过：</p>
+<pre class="text"><code>D(x0) = { d | f(x0+d)&gt;f(x0) }</code></pre>
+<p>把函数值比较转化为位移集合。</p>
+<p>这是全题的命题核心。</p>
+<h2 id="二关键条件">二、关键条件</h2>
+<p>题目通常包含三类条件：</p>
+<pre class="text"><code>1. 函数在某一区间上的具体信息；
+2. D(x) 的新定义；
+3. 关于奇偶性、集合包含或局部比较的附加条件。</code></pre>
+<p>这些条件共同服务于一个目标：</p>
+<pre class="text"><code>通过 D(x) 研究函数结构。</code></pre>
+<h2 id="三各问递进关系">三、各问递进关系</h2>
+<pre class="text"><code>第一问：具体计算或识别 D(x)
+    ↓
+第二问：证明 D(x1)、D(x2) 的集合关系
+    ↓
+第三问：利用 D(x) 的结构反推函数性质</code></pre>
+<p>递进逻辑：</p>
+<pre class="text"><code>会翻译定义
+→ 会使用定义
+→ 会用集合结构分析函数</code></pre>
+<h2 id="四难度设计">四、难度设计</h2>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>考查内容</th>
+<th>难度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一层</td>
+<td>定义理解</td>
+<td>中低</td>
+</tr>
+<tr>
+<td>第二层</td>
+<td>集合包含证明</td>
+<td>中等偏上</td>
+</tr>
+<tr>
+<td>第三层</td>
+<td>抽象反推函数性质</td>
+<td>高</td>
+</tr>
+</tbody>
+</table>
+<h2 id="五学生常见误区">五、学生常见误区</h2>
+<pre class="text"><code>混淆 d 和 x+d
+忽略严格不等号
+集合包含方向写反
+把局部条件当成全局条件
+不会使用任取元素法
+用结论证明结论</code></pre>
+<h2 id="六命题人考查能力">六、命题人考查能力</h2>
+<pre class="text"><code>新定义阅读能力
+符号转化能力
+图像分析能力
+集合语言表达能力
+抽象证明能力
+反向推理能力</code></pre>
+<h2 id="七题型判断">七、题型判断</h2>
+<p>该题属于：</p>
+<pre class="text"><code>新定义函数 + 集合包含 + 抽象函数性质反推型压轴题</code></pre>
+
+                    </div>
+                  </details>
+                </section>
+                
+
+                <section class="topic" id="knowledge-graph">
+                  <details>
+                    <summary>知识图谱</summary>
+                    <div class="topic-content">
+                      <h1 id="知识图谱">知识图谱</h1>
+<h2 id="树状结构">树状结构</h2>
+<pre class="text"><code>D(x) 位移增益集合
+│
+├─ 基础知识
+│  ├─ 函数定义
+│  ├─ 函数值比较
+│  ├─ 分段函数
+│  ├─ 函数图像
+│  ├─ 单调性
+│  ├─ 奇偶性
+│  └─ 集合与子集
+│
+├─ 核心定义
+│  ├─ 观察点 x
+│  ├─ 位移 d
+│  ├─ 移动后位置 x+d
+│  ├─ 上升条件 f(x+d)&gt;f(x)
+│  └─ 位移集合 D(x)
+│
+├─ 图像理解
+│  ├─ 点 (x,f(x))
+│  ├─ 水平线 y=f(x)
+│  ├─ 高于水平线的图像部分
+│  └─ 横坐标转化为位移
+│
+├─ 集合关系
+│  ├─ 元素属于
+│  ├─ 子集
+│  ├─ 包含方向
+│  └─ 任取元素法
+│
+├─ 数学思想
+│  ├─ 定义转化
+│  ├─ 位移化
+│  ├─ 集合化
+│  ├─ 水平线思想
+│  ├─ 局部到整体
+│  └─ 反向推理
+│
+└─ 易错点
+   ├─ d 与 x+d 混淆
+   ├─ &gt; 与 ≥ 混淆
+   ├─ D(x) 与横坐标集合混淆
+   ├─ 默认 D(x) 是区间
+   ├─ 包含方向写反
+   └─ 循环论证</code></pre>
+<h2 id="依赖关系">依赖关系</h2>
+<pre class="text"><code>函数值比较
+    ↓
+理解 f(x+d)&gt;f(x)
+    ↓
+理解 d∈D(x)
+    ↓
+研究 D(x) 的集合结构
+    ↓
+比较 D(x1)、D(x2)
+    ↓
+分析函数整体性质</code></pre>
+
+                    </div>
+                  </details>
+                </section>
+                
+
+                <section class="topic" id="math-ideas">
+                  <details>
+                    <summary>数学思想分析</summary>
+                    <div class="topic-content">
+                      <h1 id="数学思想分析">数学思想分析</h1>
+<h2 id="一为什么定义-dx">一、为什么定义 D(x)</h2>
+<p>定义：</p>
+<pre class="text"><code>D(x) = { d | f(x+d)&gt;f(x) }</code></pre>
+<p>的目的，是把函数值比较转化成位移集合。</p>
+<p>它不直接问函数值是多少，而是问：</p>
+<pre class="text"><code>从 x 出发，哪些移动会让函数值变大？</code></pre>
+<h2 id="二dx-的优势">二、D(x) 的优势</h2>
+<p>直接研究 <code>f(x)</code>，得到的是数值。</p>
+<p>研究 <code>D(x)</code>，得到的是结构。</p>
+<p>它记录：</p>
+<pre class="text"><code>哪些位置比当前点更高；
+这些位置相对于当前点的位移是多少。</code></pre>
+<h2 id="三集合包含的作用">三、集合包含的作用</h2>
+<p>如果比较：</p>
+<pre class="text"><code>D(x1) 和 D(x2)</code></pre>
+<p>实际上是在比较两个点的“可上升位移范围”。</p>
+<p>函数值较低的点，可能有更多位置能超过它；
+函数值较高的点，可能有更少位置能超过它。</p>
+<p>因此，函数值高低和集合大小之间可能形成反向关系。</p>
+<h2 id="四函数与集合的映射思想">四、函数与集合的映射思想</h2>
+<p>普通函数是：</p>
+<pre class="text"><code>x → f(x)</code></pre>
+<p>而这里进一步构造出：</p>
+<pre class="text"><code>x → D(x)</code></pre>
+<p>也就是说，一个点不再只对应一个数，而是对应一个集合。</p>
+<p>这是从数值对象到结构对象的转化。</p>
+<h2 id="五局部比较与整体结构">五、局部比较与整体结构</h2>
+<p><code>D(x)</code> 从一个点出发，但 <code>d</code> 可以取很多值。</p>
+<p>所以它记录的是整个函数图像中哪些地方比 <code>f(x)</code> 高。</p>
+<p>这说明：</p>
+<pre class="text"><code>D(x) 是局部起点生成的全局结构信息。</code></pre>
+<h2 id="六体现的现代数学思想">六、体现的现代数学思想</h2>
+<pre class="text"><code>结构主义思想
+关系优先思想
+集合化思想
+映射思想
+水平集思想
+序结构思想
+反向编码思想</code></pre>
+<p>一句话总结：</p>
+<pre class="text"><code>D(x) 把函数值的高低比较编码为位移集合的包含结构。</code></pre>
+
+                    </div>
+                  </details>
+                </section>
+                
+  </main>
+
+  <a class="top-link" href="#top">返回顶部</a>
+
+  <script>
+    function openHashTarget() {
+      if (!location.hash) return;
+      const target = document.querySelector(location.hash);
+      if (!target) return;
+      const detail = target.querySelector("details");
+      if (detail) detail.open = true;
+      setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
+    window.addEventListener("hashchange", openHashTarget);
+    window.addEventListener("DOMContentLoaded", openHashTarget);
+  </script>
+</body>
+</html>
